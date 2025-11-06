@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Skills: Setup & Best Practices</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/theme/black.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/plugin/highlight/monokai.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- Title Slide -->
+      <section data-background-color="#1e293b">
+        <h1 class="text-6xl font-bold text-slate-100 mb-8">Claude Skills</h1>
+        <h2 class="text-3xl text-slate-300 mb-12">Setup & Best Practices</h2>
+        <p class="text-xl text-slate-400">A Lightning Talk for Engineers</p>
+        <aside class="notes">
+          <p><strong>Introduction (30 seconds):</strong></p>
+          <ul>
+            <li>Quick introduction - this is about Claude Code's skills system</li>
+            <li>Based on deep dive research combining official docs and community findings</li>
+            <li>Goal: Help you set up skills that actually work reliably</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- The Problem -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">The Problem</h2>
+        <div class="text-left text-2xl text-slate-300 space-y-6">
+          <p class="fragment">Before: Manual prompt injection = <span class="text-green-400">guaranteed context</span></p>
+          <p class="fragment">After official release: Skills auto-activate = <span class="text-red-400">adherence dropped</span></p>
+          <p class="fragment">Why? <span class="text-yellow-400">Description-based matching is imperfect</span></p>
+        </div>
+        <aside class="notes">
+          <p><strong>Context (45 seconds):</strong></p>
+          <ul>
+            <li>Many users were manually injecting context into system prompts</li>
+            <li>This gave 100% reliability - context was always there</li>
+            <li>Official Skills system uses auto-discovery based on descriptions</li>
+            <li>Trade-off: token efficiency vs reliability</li>
+            <li>Community reports widespread adherence issues after switching</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- How Skills Work -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">How Skills Actually Work</h2>
+        <div class="text-left text-xl text-slate-300 space-y-4">
+          <div class="fragment">
+            <p class="text-2xl text-blue-300 font-semibold">Level 1: Metadata (always loaded)</p>
+            <p class="ml-8">Name + description from all skills (~30-50 tokens each)</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">Level 2: Main instructions (on match)</p>
+            <p class="ml-8">Full SKILL.md content when Claude detects relevance</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-purple-300 font-semibold">Level 3: Supporting files (as needed)</p>
+            <p class="ml-8">Additional references only if Claude requests them</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Technical explanation (45 seconds):</strong></p>
+          <ul>
+            <li>Progressive disclosure system - loads only what's needed</li>
+            <li>Level 1 always present: helps Claude decide what to activate</li>
+            <li>Level 2 conditional: semantic matching against your request</li>
+            <li>Level 3 on-demand: templates, references, scripts</li>
+            <li>This is why description quality is absolutely critical</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Where Skills Live -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Where Skills Live</h2>
+        <div class="text-left text-2xl text-slate-300 space-y-6">
+          <div class="fragment">
+            <code class="text-green-400">~/.claude/skills/</code>
+            <p class="ml-8 text-xl">Personal - available across all projects</p>
+          </div>
+          <div class="fragment">
+            <code class="text-blue-400">.claude/skills/</code>
+            <p class="ml-8 text-xl">Project - shared via git with team</p>
+          </div>
+          <div class="fragment">
+            <code class="text-purple-400">Plugin Skills</code>
+            <p class="ml-8 text-xl">Bundled with Claude Code plugins</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Setup locations (30 seconds):</strong></p>
+          <ul>
+            <li>Three different locations for different use cases</li>
+            <li>Personal skills: your workflows, experiments, personal preferences</li>
+            <li>Project skills: team conventions, project-specific patterns</li>
+            <li>Plugin skills: automatically available when plugin installed</li>
+            <li>Each skill is a directory with minimum SKILL.md file</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Basic Structure -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Basic Structure Requirements</h2>
+        <pre class="fragment"><code class="language-yaml" data-trim>
+---
+name: your-skill-name
+description: Brief description of what this Skill does and when to use it
+---
+
+# Your Skill Name
+
+## Instructions
+Provide clear, step-by-step guidance for Claude.
+        </code></pre>
+        <p class="fragment text-xl text-yellow-300 mt-6">The <strong>description</strong> field determines when Claude loads your skill!</p>
+        <aside class="notes">
+          <p><strong>File structure (30 seconds):</strong></p>
+          <ul>
+            <li>YAML frontmatter is mandatory - invalid YAML = skill won't load</li>
+            <li>Name: lowercase, hyphens, max 64 chars</li>
+            <li>Description: max 1024 chars - THIS IS THE CRITICAL FIELD</li>
+            <li>Description is Claude's only signal for when to activate</li>
+            <li>Rest is standard Markdown for instructions</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- The Critical Problem -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-red-400 mb-8">The Adherence Problem</h2>
+        <div class="text-left text-xl text-slate-300 space-y-4">
+          <p class="fragment">❌ Generic descriptions fail to trigger</p>
+          <p class="fragment">❌ Missing keyword overlap with user requests</p>
+          <p class="fragment">❌ Claude choosing not to load even when relevant</p>
+          <p class="fragment">❌ Inconsistent activation across conversations</p>
+        </div>
+        <p class="fragment text-2xl text-yellow-300 mt-8">Solution: Write EXTREMELY specific descriptions</p>
+        <aside class="notes">
+          <p><strong>Common failures (30 seconds):</strong></p>
+          <ul>
+            <li>These are the most common reasons skills don't activate</li>
+            <li>Unlike manual injection, activation is probabilistic not guaranteed</li>
+            <li>Semantic matching algorithm isn't perfect</li>
+            <li>Your job: make it as easy as possible for Claude to match</li>
+            <li>Next slides show how to write better descriptions</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Writing Better Descriptions -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Writing Better Descriptions</h2>
+        <div class="grid grid-cols-2 gap-8 text-lg">
+          <div class="fragment">
+            <p class="text-red-400 font-bold mb-2">❌ Too Vague</p>
+            <code class="text-sm">description: Helps with documents</code>
+          </div>
+          <div class="fragment">
+            <p class="text-green-400 font-bold mb-2">✅ Specific with Keywords</p>
+            <code class="text-sm">description: Extract text and tables from PDF files, fill forms, merge documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.</code>
+          </div>
+        </div>
+        <div class="fragment mt-8 text-left text-xl text-slate-300 space-y-3">
+          <p>✓ Always third person ("Processes Excel files")</p>
+          <p>✓ Include BOTH what it does AND trigger keywords</p>
+          <p>✓ Use exact terms users would naturally say</p>
+        </div>
+        <aside class="notes">
+          <p><strong>Description best practices (45 seconds):</strong></p>
+          <ul>
+            <li>Vague descriptions are the #1 cause of activation failures</li>
+            <li>Good description has two parts: WHAT it does + WHEN to use it</li>
+            <li>Include keywords users would naturally mention in requests</li>
+            <li>Third person only - inconsistent POV confuses matching</li>
+            <li>Think about how you'd ask Claude for help, include those words</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- WHEN + WHEN NOT Pattern -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">The WHEN + WHEN NOT Pattern</h2>
+        <p class="text-xl text-slate-300 mb-4">Community-discovered: Explicit boundaries improve accuracy</p>
+        <pre class="fragment"><code class="language-yaml" data-trim data-line-numbers="2-5">
+---
+description: Stakeholder context for Test Project when discussing
+  product features, UX research, or stakeholder interviews.
+  Auto-invoke when user mentions Test Project, product lead, or
+  UX research. Do NOT load for general stakeholder discussions
+  unrelated to Test Project.
+---
+        </code></pre>
+        <div class="fragment mt-6 text-left text-xl text-slate-300 space-y-2">
+          <p>✓ What the skill contains</p>
+          <p>✓ When to load it (specific keywords)</p>
+          <p>✓ When NOT to load it (prevents false positives)</p>
+        </div>
+        <aside class="notes">
+          <p><strong>Advanced pattern (45 seconds):</strong></p>
+          <ul>
+            <li>This pattern emerged from community testing and experimentation</li>
+            <li>Positive triggers: tell Claude when to activate</li>
+            <li>Negative boundaries: prevent activation on similar but wrong contexts</li>
+            <li>Significantly improves precision vs recall trade-off</li>
+            <li>Especially useful for domain-specific or project-specific skills</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Best Practices Summary -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">5 Best Practices</h2>
+        <div class="text-left text-2xl text-slate-300 space-y-5">
+          <p class="fragment">1. Keep SKILL.md under <span class="text-yellow-300">500 lines</span></p>
+          <p class="fragment">2. Mirror keywords from description in your prompts</p>
+          <p class="fragment">3. Use WHEN + WHEN NOT pattern for boundaries</p>
+          <p class="fragment">4. Keep reference files one level deep</p>
+          <p class="fragment">5. Test with: <code class="text-green-400">"What Skills are available?"</code></p>
+        </div>
+        <aside class="notes">
+          <p><strong>Quick practices checklist (45 seconds):</strong></p>
+          <ul>
+            <li>500 lines: optimal performance, split larger content into referenced files</li>
+            <li>Mirror keywords: if description says "PDF", say "PDF" in your request</li>
+            <li>WHEN NOT: prevents false activation on similar contexts</li>
+            <li>One level deep: Claude may partially read nested references</li>
+            <li>Testing: ask Claude to list skills to verify loading</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Debugging -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Debugging Skills</h2>
+        <div class="text-left text-xl text-slate-300 space-y-4">
+          <div class="fragment">
+            <p class="text-2xl text-blue-300 font-semibold">Verify installation:</p>
+            <code class="text-lg">ls ~/.claude/skills/*/SKILL.md</code>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">Validate YAML:</p>
+            <code class="text-lg">cat ~/.claude/skills/my-skill/SKILL.md | head -n 15</code>
+            <p class="ml-4 text-base">Check: --- on line 1, closing ---, no tabs, proper syntax</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-purple-300 font-semibold">Run debug mode:</p>
+            <code class="text-lg">claude --debug</code>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Common debugging steps (30 seconds):</strong></p>
+          <ul>
+            <li>Installation: most common issue is wrong directory</li>
+            <li>YAML: invalid frontmatter prevents loading entirely</li>
+            <li>Common YAML mistakes: tabs instead of spaces, missing closing ---</li>
+            <li>Debug mode shows loading errors and activation decisions</li>
+            <li>If skill doesn't appear in list, it's a loading problem not matching</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Manual Workarounds -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Manual Workarounds</h2>
+        <p class="text-2xl text-slate-300 mb-6">When auto-activation fails:</p>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-blue-300 font-semibold">1. Explicitly mention the skill name</p>
+            <code class="text-base">"Use the PDF processing skill to extract this form data"</code>
+          </div>
+          <div class="fragment">
+            <p class="text-green-300 font-semibold">2. Pack request with keywords from description</p>
+            <p class="text-base ml-4">If description mentions "Excel, pivot tables, .xlsx" - use those exact terms</p>
+          </div>
+          <div class="fragment">
+            <p class="text-purple-300 font-semibold">3. Pre-activate before starting</p>
+            <code class="text-base">"Load skills related to [domain], then help me with..."</code>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Practical workarounds (30 seconds):</strong></p>
+          <ul>
+            <li>These aren't the "official" way but are reliable fallbacks</li>
+            <li>Explicit naming: most reliable, directly requests the skill</li>
+            <li>Keyword packing: helps semantic matching algorithm</li>
+            <li>Pre-activation: some users report success, YMMV</li>
+            <li>If you find yourself doing these often, improve your descriptions</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Key Takeaways -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Key Takeaways</h2>
+        <div class="text-left text-xl text-slate-300 space-y-4">
+          <p class="fragment">📍 <strong>Location:</strong> <code>~/.claude/skills/</code> or <code>.claude/skills/</code></p>
+          <p class="fragment">📝 <strong>Description:</strong> Most important field - be extremely specific</p>
+          <p class="fragment">🎯 <strong>Pattern:</strong> WHEN + WHEN NOT for clear boundaries</p>
+          <p class="fragment">🔧 <strong>Trade-off:</strong> Efficiency vs reliability compared to manual injection</p>
+          <p class="fragment">🛠️ <strong>Fallback:</strong> Explicitly mention skill name when auto-activation fails</p>
+        </div>
+        <aside class="notes">
+          <p><strong>Conclusion (30 seconds):</strong></p>
+          <ul>
+            <li>Skills are powerful but require thoughtful setup</li>
+            <li>Description quality determines success - invest time there</li>
+            <li>Progressive disclosure is efficient but less deterministic</li>
+            <li>Community is actively discovering best practices</li>
+            <li>Worth the investment for reusable, shareable context</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Questions -->
+      <section data-background-color="#1e293b">
+        <h1 class="text-7xl font-bold text-slate-100 mb-12">Questions?</h1>
+        <div class="text-2xl text-slate-400 space-y-4">
+          <p>Full research available in session notes</p>
+          <p class="text-xl">Official docs: <code class="text-green-400">docs.claude.com</code></p>
+        </div>
+        <aside class="notes">
+          <p><strong>Q&A (remaining time):</strong></p>
+          <ul>
+            <li>Open for questions</li>
+            <li>Can dig deeper into any specific pattern</li>
+            <li>Happy to discuss specific use cases</li>
+            <li>Full Perplexity research available for reference</li>
+          </ul>
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/plugin/markdown/markdown.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/plugin/highlight/highlight.js"></script>
+  <script>
+    Reveal.initialize({
+      slideNumber: 'c/t',
+      hash: true,
+      width: '100%',
+      height: '100%',
+      transition: 'slide',
+      controls: true,
+      progress: true,
+      keyboard: true,
+      overview: true,
+      plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
+    });
+  </script>
+</body>
+</html>
