@@ -22,278 +22,401 @@
         <aside class="notes">
           <p><strong>Introduction (30 seconds):</strong></p>
           <ul>
-            <li>Quick introduction - this is about Claude Code's skills system</li>
-            <li>Based on deep dive research combining official docs and community findings</li>
-            <li>Goal: Help you set up skills that actually work reliably</li>
-          </ul>
-        </aside>
-      </section>
-
-      <!-- The Problem -->
-      <section data-background-color="#0f172a">
-        <h2 class="text-5xl font-bold text-slate-100 mb-8">The Problem</h2>
-        <div class="text-left text-2xl text-slate-300 space-y-6">
-          <p class="fragment">Before: Manual prompt injection = <span class="text-green-400">guaranteed context</span></p>
-          <p class="fragment">After official release: Skills auto-activate = <span class="text-red-400">adherence dropped</span></p>
-          <p class="fragment">Why? <span class="text-yellow-400">Description-based matching is imperfect</span></p>
-        </div>
-        <aside class="notes">
-          <p><strong>Context (45 seconds):</strong></p>
-          <ul>
-            <li>Many users were manually injecting context into system prompts</li>
-            <li>This gave 100% reliability - context was always there</li>
-            <li>Official Skills system uses auto-discovery based on descriptions</li>
-            <li>Trade-off: token efficiency vs reliability</li>
-            <li>Community reports widespread adherence issues after switching</li>
+            <li>Quick introduction - Claude Code's skills system</li>
+            <li>Based on official docs + community findings</li>
+            <li>Goal: Write skills that work reliably and efficiently</li>
           </ul>
         </aside>
       </section>
 
       <!-- How Skills Work -->
-      <section data-background-color="#1e293b">
-        <h2 class="text-5xl font-bold text-slate-100 mb-8">How Skills Actually Work</h2>
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">How Skills Work</h2>
+        <p class="text-2xl text-slate-300 mb-6">Progressive disclosure - loads only what's needed</p>
         <div class="text-left text-xl text-slate-300 space-y-4">
           <div class="fragment">
             <p class="text-2xl text-blue-300 font-semibold">Level 1: Metadata (always loaded)</p>
-            <p class="ml-8">Name + description from all skills (~30-50 tokens each)</p>
+            <p class="ml-8 mb-2">Name + description (~30-50 tokens each)</p>
+            <pre class="fragment ml-8"><code class="language-yaml text-base" data-trim>
+---
+name: pdf-processing
+description: Extract text and tables from PDF files...
+---
+            </code></pre>
           </div>
           <div class="fragment">
             <p class="text-2xl text-green-300 font-semibold">Level 2: Main instructions (on match)</p>
-            <p class="ml-8">Full SKILL.md content when Claude detects relevance</p>
+            <p class="ml-8 mb-2">Full SKILL.md when Claude detects relevance</p>
+            <pre class="fragment ml-8"><code class="language-markdown text-base" data-trim>
+# PDF Processing
+
+## Workflow
+1. Load document using `pdfplumber`
+2. Extract tables with...
+            </code></pre>
           </div>
           <div class="fragment">
             <p class="text-2xl text-purple-300 font-semibold">Level 3: Supporting files (as needed)</p>
-            <p class="ml-8">Additional references only if Claude requests them</p>
+            <p class="ml-8 mb-2">Additional references only when requested</p>
+            <pre class="fragment ml-8"><code class="language-markdown text-base" data-trim>
+See [ADVANCED.md](ADVANCED.md) for complex scenarios
+See [API.md](API.md) for all methods
+            </code></pre>
           </div>
         </div>
         <aside class="notes">
-          <p><strong>Technical explanation (45 seconds):</strong></p>
+          <p><strong>Technical explanation (60 seconds):</strong></p>
           <ul>
-            <li>Progressive disclosure system - loads only what's needed</li>
-            <li>Level 1 always present: helps Claude decide what to activate</li>
-            <li>Level 2 conditional: semantic matching against your request</li>
+            <li>Progressive disclosure = token efficient</li>
+            <li>Level 1 always present: helps Claude decide activation</li>
+            <li>Level 2 conditional: semantic matching</li>
             <li>Level 3 on-demand: templates, references, scripts</li>
-            <li>This is why description quality is absolutely critical</li>
+            <li>This is why description quality is critical</li>
           </ul>
         </aside>
       </section>
 
       <!-- Where Skills Live -->
-      <section data-background-color="#0f172a">
+      <section data-background-color="#1e293b">
         <h2 class="text-5xl font-bold text-slate-100 mb-8">Where Skills Live</h2>
         <div class="text-left text-2xl text-slate-300 space-y-6">
           <div class="fragment">
-            <code class="text-green-400">~/.claude/skills/</code>
-            <p class="ml-8 text-xl">Personal - available across all projects</p>
+            <code class="text-green-400 text-2xl">~/.claude/skills/</code>
+            <p class="ml-8 text-xl mb-2">Personal - available across all projects</p>
+            <pre class="fragment ml-8"><code class="language-bash text-base" data-trim>
+~/.claude/skills/
+├── my-workflow/
+│   └── SKILL.md
+└── debugging-helpers/
+    └── SKILL.md
+            </code></pre>
           </div>
           <div class="fragment">
-            <code class="text-blue-400">.claude/skills/</code>
-            <p class="ml-8 text-xl">Project - shared via git with team</p>
+            <code class="text-blue-400 text-2xl">.claude/skills/</code>
+            <p class="ml-8 text-xl mb-2">Project - shared via git with team</p>
+            <pre class="fragment ml-8"><code class="language-bash text-base" data-trim>
+my-project/
+├── .claude/
+│   └── skills/
+│       └── coding-standards/
+│           └── SKILL.md
+└── src/
+            </code></pre>
           </div>
           <div class="fragment">
-            <code class="text-purple-400">Plugin Skills</code>
+            <code class="text-purple-400 text-2xl">Plugin Skills</code>
             <p class="ml-8 text-xl">Bundled with Claude Code plugins</p>
           </div>
         </div>
         <aside class="notes">
-          <p><strong>Setup locations (30 seconds):</strong></p>
+          <p><strong>Setup locations (45 seconds):</strong></p>
           <ul>
-            <li>Three different locations for different use cases</li>
-            <li>Personal skills: your workflows, experiments, personal preferences</li>
-            <li>Project skills: team conventions, project-specific patterns</li>
-            <li>Plugin skills: automatically available when plugin installed</li>
-            <li>Each skill is a directory with minimum SKILL.md file</li>
+            <li>Personal: workflows, experiments, preferences</li>
+            <li>Project: team conventions, project patterns - committed to git</li>
+            <li>Plugin: automatically available when installed</li>
+            <li>Each is a directory with minimum SKILL.md file</li>
           </ul>
         </aside>
       </section>
 
       <!-- Basic Structure -->
-      <section data-background-color="#1e293b">
-        <h2 class="text-4xl font-bold text-slate-100 mb-6">Basic Structure Requirements</h2>
+      <section data-background-color="#0f172a">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Basic Structure</h2>
         <pre class="fragment"><code class="language-yaml" data-trim>
 ---
 name: your-skill-name
-description: Brief description of what this Skill does and when to use it
+description: What this does and when to use it
 ---
 
 # Your Skill Name
 
 ## Instructions
-Provide clear, step-by-step guidance for Claude.
+Step-by-step guidance for Claude
         </code></pre>
-        <p class="fragment text-xl text-yellow-300 mt-6">The <strong>description</strong> field determines when Claude loads your skill!</p>
+        <div class="fragment mt-6 text-left text-xl text-slate-300 space-y-3">
+          <p><code class="text-yellow-300">name</code>: lowercase, hyphens, max 64 chars</p>
+          <p><code class="text-yellow-300">description</code>: max 1024 chars - <strong>determines when to activate</strong></p>
+        </div>
         <aside class="notes">
           <p><strong>File structure (30 seconds):</strong></p>
           <ul>
-            <li>YAML frontmatter is mandatory - invalid YAML = skill won't load</li>
-            <li>Name: lowercase, hyphens, max 64 chars</li>
-            <li>Description: max 1024 chars - THIS IS THE CRITICAL FIELD</li>
-            <li>Description is Claude's only signal for when to activate</li>
-            <li>Rest is standard Markdown for instructions</li>
+            <li>YAML frontmatter mandatory - invalid = won't load</li>
+            <li>Description is Claude's only activation signal</li>
+            <li>Rest is standard Markdown</li>
           </ul>
         </aside>
       </section>
 
-      <!-- The Critical Problem -->
-      <section data-background-color="#0f172a">
-        <h2 class="text-5xl font-bold text-red-400 mb-8">The Adherence Problem</h2>
-        <div class="text-left text-xl text-slate-300 space-y-4">
-          <p class="fragment">❌ Generic descriptions fail to trigger</p>
-          <p class="fragment">❌ Missing keyword overlap with user requests</p>
-          <p class="fragment">❌ Claude choosing not to load even when relevant</p>
-          <p class="fragment">❌ Inconsistent activation across conversations</p>
+      <!-- Writing Descriptions - Core Principle -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Core Principle</h2>
+        <p class="text-4xl text-yellow-300 font-bold mb-8">Concise is Key</p>
+        <div class="text-left text-2xl text-slate-300 space-y-6">
+          <p class="fragment">Default assumption: <span class="text-green-400">Claude is already smart</span></p>
+          <p class="fragment">Only add context Claude doesn't have</p>
+          <p class="fragment">Challenge each piece of information:</p>
+          <div class="fragment ml-8 text-xl space-y-3">
+            <p>"Does Claude really need this explanation?"</p>
+            <p>"Can I assume Claude knows this?"</p>
+            <p>"Does this justify its token cost?"</p>
+          </div>
         </div>
-        <p class="fragment text-2xl text-yellow-300 mt-8">Solution: Write EXTREMELY specific descriptions</p>
         <aside class="notes">
-          <p><strong>Common failures (30 seconds):</strong></p>
+          <p><strong>Core principle (45 seconds):</strong></p>
           <ul>
-            <li>These are the most common reasons skills don't activate</li>
-            <li>Unlike manual injection, activation is probabilistic not guaranteed</li>
-            <li>Semantic matching algorithm isn't perfect</li>
-            <li>Your job: make it as easy as possible for Claude to match</li>
-            <li>Next slides show how to write better descriptions</li>
+            <li>This comes from engineering-prompts best practices</li>
+            <li>Claude is a frontier model - very capable</li>
+            <li>Don't explain what it already knows</li>
+            <li>Focus on what's unique to your context</li>
+            <li>Every token has a cost - make it worth it</li>
           </ul>
         </aside>
       </section>
 
       <!-- Writing Better Descriptions -->
-      <section data-background-color="#1e293b">
-        <h2 class="text-4xl font-bold text-slate-100 mb-6">Writing Better Descriptions</h2>
-        <div class="grid grid-cols-2 gap-8 text-lg">
-          <div class="fragment">
-            <p class="text-red-400 font-bold mb-2">❌ Too Vague</p>
-            <code class="text-sm">description: Helps with documents</code>
-          </div>
-          <div class="fragment">
-            <p class="text-green-400 font-bold mb-2">✅ Specific with Keywords</p>
-            <code class="text-sm">description: Extract text and tables from PDF files, fill forms, merge documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.</code>
-          </div>
-        </div>
-        <div class="fragment mt-8 text-left text-xl text-slate-300 space-y-3">
-          <p>✓ Always third person ("Processes Excel files")</p>
-          <p>✓ Include BOTH what it does AND trigger keywords</p>
-          <p>✓ Use exact terms users would naturally say</p>
-        </div>
-        <aside class="notes">
-          <p><strong>Description best practices (45 seconds):</strong></p>
-          <ul>
-            <li>Vague descriptions are the #1 cause of activation failures</li>
-            <li>Good description has two parts: WHAT it does + WHEN to use it</li>
-            <li>Include keywords users would naturally mention in requests</li>
-            <li>Third person only - inconsistent POV confuses matching</li>
-            <li>Think about how you'd ask Claude for help, include those words</li>
-          </ul>
-        </aside>
-      </section>
-
-      <!-- WHEN + WHEN NOT Pattern -->
       <section data-background-color="#0f172a">
-        <h2 class="text-4xl font-bold text-slate-100 mb-6">The WHEN + WHEN NOT Pattern</h2>
-        <p class="text-xl text-slate-300 mb-4">Community-discovered: Explicit boundaries improve accuracy</p>
-        <pre class="fragment"><code class="language-yaml" data-trim data-line-numbers="2-5">
----
-description: Stakeholder context for Test Project when discussing
-  product features, UX research, or stakeholder interviews.
-  Auto-invoke when user mentions Test Project, product lead, or
-  UX research. Do NOT load for general stakeholder discussions
-  unrelated to Test Project.
----
-        </code></pre>
-        <div class="fragment mt-6 text-left text-xl text-slate-300 space-y-2">
-          <p>✓ What the skill contains</p>
-          <p>✓ When to load it (specific keywords)</p>
-          <p>✓ When NOT to load it (prevents false positives)</p>
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Writing Better Descriptions</h2>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-blue-300 font-semibold">❌ Too vague</p>
+            <pre class="ml-4"><code class="text-base" data-trim>
+description: Helps with documents
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">✅ Specific capabilities + trigger keywords</p>
+            <pre class="ml-4"><code class="text-base" data-trim>
+description: Extract text and tables from PDF files, fill forms,
+  merge documents. Use when working with PDF files or when user
+  mentions PDFs, forms, or document extraction.
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-purple-300 font-semibold">✅ With boundaries (WHEN + WHEN NOT)</p>
+            <pre class="ml-4"><code class="text-base" data-trim>
+description: Ruby on Rails coding standards for MyApp project.
+  Use when writing controllers, models, or tests in app/ directory.
+  Do NOT use for JavaScript/React code or general Ruby questions.
+            </code></pre>
+          </div>
         </div>
         <aside class="notes">
-          <p><strong>Advanced pattern (45 seconds):</strong></p>
+          <p><strong>Description examples (60 seconds):</strong></p>
           <ul>
-            <li>This pattern emerged from community testing and experimentation</li>
-            <li>Positive triggers: tell Claude when to activate</li>
-            <li>Negative boundaries: prevent activation on similar but wrong contexts</li>
-            <li>Significantly improves precision vs recall trade-off</li>
-            <li>Especially useful for domain-specific or project-specific skills</li>
+            <li>Vague = poor activation</li>
+            <li>Specific = what it does + when to use</li>
+            <li>Boundaries = prevents false positives</li>
+            <li>Always third person</li>
+            <li>Include exact keywords users would say</li>
           </ul>
         </aside>
       </section>
 
-      <!-- Best Practices Summary -->
+      <!-- Set Appropriate Degrees of Freedom -->
       <section data-background-color="#1e293b">
-        <h2 class="text-5xl font-bold text-slate-100 mb-8">5 Best Practices</h2>
-        <div class="text-left text-2xl text-slate-300 space-y-5">
-          <p class="fragment">1. Keep SKILL.md under <span class="text-yellow-300">500 lines</span></p>
-          <p class="fragment">2. Mirror keywords from description in your prompts</p>
-          <p class="fragment">3. Use WHEN + WHEN NOT pattern for boundaries</p>
-          <p class="fragment">4. Keep reference files one level deep</p>
-          <p class="fragment">5. Test with: <code class="text-green-400">"What Skills are available?"</code></p>
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Match Specificity to Task</h2>
+        <p class="text-xl text-slate-300 mb-6">Set appropriate degrees of freedom</p>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">High freedom: Guidance, not rules</p>
+            <pre class="fragment ml-4"><code class="text-base" data-trim>
+## Naming Conventions
+- Prefer descriptive over clever
+- Use domain language when clear
+- Balance brevity with clarity
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-yellow-300 font-semibold">Medium freedom: Preferred patterns</p>
+            <pre class="fragment ml-4"><code class="text-base" data-trim>
+## Component Structure
+- Use functional components with hooks
+- Extract custom hooks when logic is reused
+- Prefer composition over prop drilling
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-red-300 font-semibold">Low freedom: Exact steps (fragile ops)</p>
+            <pre class="fragment ml-4"><code class="text-base" data-trim>
+## Database Migration Workflow
+1. Run `rails generate migration DescriptiveName`
+2. Edit migration file - **never modify old migrations**
+3. Run `rails db:migrate`
+4. Verify with `rails db:migrate:status`
+            </code></pre>
+          </div>
         </div>
         <aside class="notes">
-          <p><strong>Quick practices checklist (45 seconds):</strong></p>
+          <p><strong>Degrees of freedom (60 seconds):</strong></p>
           <ul>
-            <li>500 lines: optimal performance, split larger content into referenced files</li>
-            <li>Mirror keywords: if description says "PDF", say "PDF" in your request</li>
-            <li>WHEN NOT: prevents false activation on similar contexts</li>
-            <li>One level deep: Claude may partially read nested references</li>
-            <li>Testing: ask Claude to list skills to verify loading</li>
+            <li>Match specificity to task fragility</li>
+            <li>High freedom: heuristics, multiple valid approaches</li>
+            <li>Medium: preferred patterns, some flexibility</li>
+            <li>Low: critical operations, exact steps required</li>
+            <li>Don't over-specify flexible tasks</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Formatting Standards -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Formatting Standards</h2>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-yellow-300 font-semibold">Bold: Critical constraints only</p>
+            <pre class="fragment ml-4"><code class="language-markdown text-base" data-trim>
+**NEVER** modify migrations after they've been committed
+**ALWAYS** run tests before committing
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-blue-300 font-semibold">Code formatting: Tools, params, exact strings</p>
+            <pre class="fragment ml-4"><code class="language-markdown text-base" data-trim>
+Use `Grep` tool with `output_mode: "content"`
+Run `bundle exec rspec` to test
+File must be in `app/models/` directory
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">Bullets: One line each, scannable</p>
+            <pre class="fragment ml-4"><code class="language-markdown text-base" data-trim>
+- Extract common logic into shared helpers
+- Keep controllers thin, models fat
+- Use service objects for complex operations
+            </code></pre>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Formatting (45 seconds):</strong></p>
+          <ul>
+            <li>Bold draws eye to critical items - use sparingly</li>
+            <li>Code format for technical precision</li>
+            <li>Bullets for scannability - one concept per line</li>
+            <li>Headers organize content clearly</li>
+            <li>Make it easy for Claude to parse quickly</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Skill Size and References -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Keep Skills Focused</h2>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-blue-300 font-semibold">Keep SKILL.md under 500 lines</p>
+            <pre class="fragment ml-4"><code class="language-markdown text-base" data-trim>
+# API Integration
+
+## Quick Start
+Basic patterns for common cases
+
+## Advanced
+**Complex auth flows**: See [AUTH.md](AUTH.md)
+**Rate limiting**: See [RATE_LIMITS.md](RATE_LIMITS.md)
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">Keep references one level deep</p>
+            <div class="ml-4 text-base space-y-2">
+              <p class="fragment text-green-400">✅ SKILL.md → REFERENCE.md</p>
+              <p class="fragment text-red-400">❌ SKILL.md → GUIDE.md → EXAMPLES.md</p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Skill organization (45 seconds):</strong></p>
+          <ul>
+            <li>500 lines = optimal performance</li>
+            <li>Split larger content into referenced files</li>
+            <li>Claude loads references on demand</li>
+            <li>One level deep - deeper nesting may be incomplete</li>
+            <li>Keep main SKILL.md as entry point</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Verification Checklist -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">Verification Checklist</h2>
+        <div class="text-left text-2xl text-slate-300 space-y-4">
+          <div class="fragment">
+            <p>☐ Every sentence justifies token cost</p>
+            <pre class="fragment ml-8 text-base"><code class="language-markdown" data-trim>
+❌ "Claude should be thorough and careful"
+✅ "Run `bundle exec rspec` before committing"
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p>☐ No redundancy or philosophical padding</p>
+            <pre class="fragment ml-8 text-base"><code class="language-markdown" data-trim>
+❌ "It's important to write good tests that verify behavior"
+✅ "Write tests that fail when requirements aren't met"
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p>☐ Critical constraints bold, tools/params in code</p>
+            <pre class="fragment ml-8 text-base"><code class="language-markdown" data-trim>
+✅ **NEVER** use `git push --force` on `main`
+✅ Use `Read` tool before `Edit` tool
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p>☐ Structure scannable (bullets, headers)</p>
+          </div>
+          <div class="fragment">
+            <p>☐ Instructions actionable, not aspirational</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Quality checklist (60 seconds):</strong></p>
+          <ul>
+            <li>Review every skill against this checklist</li>
+            <li>Remove vague advice - be specific</li>
+            <li>Use formatting strategically</li>
+            <li>Make it scannable - Claude reads fast</li>
+            <li>Concrete actions > general principles</li>
           </ul>
         </aside>
       </section>
 
       <!-- Debugging -->
-      <section data-background-color="#0f172a">
+      <section data-background-color="#1e293b">
         <h2 class="text-5xl font-bold text-slate-100 mb-8">Debugging Skills</h2>
         <div class="text-left text-xl text-slate-300 space-y-4">
           <div class="fragment">
-            <p class="text-2xl text-blue-300 font-semibold">Verify installation:</p>
-            <code class="text-lg">ls ~/.claude/skills/*/SKILL.md</code>
+            <p class="text-2xl text-blue-300 font-semibold">Verify installation</p>
+            <pre class="fragment ml-4"><code class="language-bash text-base" data-trim>
+ls ~/.claude/skills/*/SKILL.md
+ls .claude/skills/*/SKILL.md
+            </code></pre>
           </div>
           <div class="fragment">
-            <p class="text-2xl text-green-300 font-semibold">Validate YAML:</p>
-            <code class="text-lg">cat ~/.claude/skills/my-skill/SKILL.md | head -n 15</code>
-            <p class="ml-4 text-base">Check: --- on line 1, closing ---, no tabs, proper syntax</p>
+            <p class="text-2xl text-green-300 font-semibold">Validate YAML frontmatter</p>
+            <pre class="fragment ml-4"><code class="language-bash text-base" data-trim>
+cat ~/.claude/skills/my-skill/SKILL.md | head -n 15
+            </code></pre>
+            <p class="fragment ml-4 text-base">Common issues: tabs (use spaces), missing closing ---, malformed YAML</p>
           </div>
           <div class="fragment">
-            <p class="text-2xl text-purple-300 font-semibold">Run debug mode:</p>
-            <code class="text-lg">claude --debug</code>
+            <p class="text-2xl text-purple-300 font-semibold">Run debug mode</p>
+            <pre class="fragment ml-4"><code class="language-bash text-base" data-trim>
+claude --debug
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-yellow-300 font-semibold">Ask Claude to list skills</p>
+            <pre class="fragment ml-4"><code class="language-text text-base" data-trim>
+"What Skills are available?"
+            </code></pre>
           </div>
         </div>
         <aside class="notes">
-          <p><strong>Common debugging steps (30 seconds):</strong></p>
+          <p><strong>Debugging steps (45 seconds):</strong></p>
           <ul>
-            <li>Installation: most common issue is wrong directory</li>
-            <li>YAML: invalid frontmatter prevents loading entirely</li>
-            <li>Common YAML mistakes: tabs instead of spaces, missing closing ---</li>
-            <li>Debug mode shows loading errors and activation decisions</li>
-            <li>If skill doesn't appear in list, it's a loading problem not matching</li>
-          </ul>
-        </aside>
-      </section>
-
-      <!-- Manual Workarounds -->
-      <section data-background-color="#1e293b">
-        <h2 class="text-5xl font-bold text-slate-100 mb-8">Manual Workarounds</h2>
-        <p class="text-2xl text-slate-300 mb-6">When auto-activation fails:</p>
-        <div class="text-left text-xl text-slate-300 space-y-5">
-          <div class="fragment">
-            <p class="text-blue-300 font-semibold">1. Explicitly mention the skill name</p>
-            <code class="text-base">"Use the PDF processing skill to extract this form data"</code>
-          </div>
-          <div class="fragment">
-            <p class="text-green-300 font-semibold">2. Pack request with keywords from description</p>
-            <p class="text-base ml-4">If description mentions "Excel, pivot tables, .xlsx" - use those exact terms</p>
-          </div>
-          <div class="fragment">
-            <p class="text-purple-300 font-semibold">3. Pre-activate before starting</p>
-            <code class="text-base">"Load skills related to [domain], then help me with..."</code>
-          </div>
-        </div>
-        <aside class="notes">
-          <p><strong>Practical workarounds (30 seconds):</strong></p>
-          <ul>
-            <li>These aren't the "official" way but are reliable fallbacks</li>
-            <li>Explicit naming: most reliable, directly requests the skill</li>
-            <li>Keyword packing: helps semantic matching algorithm</li>
-            <li>Pre-activation: some users report success, YMMV</li>
-            <li>If you find yourself doing these often, improve your descriptions</li>
+            <li>Installation: wrong directory most common</li>
+            <li>YAML: tabs break everything, use spaces</li>
+            <li>Debug mode shows loading errors</li>
+            <li>List skills to verify Claude sees it</li>
           </ul>
         </aside>
       </section>
@@ -301,21 +424,22 @@ description: Stakeholder context for Test Project when discussing
       <!-- Key Takeaways -->
       <section data-background-color="#0f172a">
         <h2 class="text-5xl font-bold text-slate-100 mb-8">Key Takeaways</h2>
-        <div class="text-left text-xl text-slate-300 space-y-4">
+        <div class="text-left text-2xl text-slate-300 space-y-5">
           <p class="fragment">📍 <strong>Location:</strong> <code>~/.claude/skills/</code> or <code>.claude/skills/</code></p>
-          <p class="fragment">📝 <strong>Description:</strong> Most important field - be extremely specific</p>
-          <p class="fragment">🎯 <strong>Pattern:</strong> WHEN + WHEN NOT for clear boundaries</p>
-          <p class="fragment">🔧 <strong>Trade-off:</strong> Efficiency vs reliability compared to manual injection</p>
-          <p class="fragment">🛠️ <strong>Fallback:</strong> Explicitly mention skill name when auto-activation fails</p>
+          <p class="fragment">📝 <strong>Description:</strong> Specific capabilities + trigger keywords</p>
+          <p class="fragment">🎯 <strong>Degrees of freedom:</strong> Match specificity to task fragility</p>
+          <p class="fragment">✂️ <strong>Concise:</strong> Only add context Claude doesn't have</p>
+          <p class="fragment">📐 <strong>Format:</strong> Bold critical constraints, code for precision</p>
+          <p class="fragment">📏 <strong>Size:</strong> Under 500 lines, split into referenced files</p>
         </div>
         <aside class="notes">
-          <p><strong>Conclusion (30 seconds):</strong></p>
+          <p><strong>Conclusion (45 seconds):</strong></p>
           <ul>
-            <li>Skills are powerful but require thoughtful setup</li>
-            <li>Description quality determines success - invest time there</li>
-            <li>Progressive disclosure is efficient but less deterministic</li>
-            <li>Community is actively discovering best practices</li>
-            <li>Worth the investment for reusable, shareable context</li>
+            <li>Skills are powerful for team knowledge sharing</li>
+            <li>Quality over quantity - make each token count</li>
+            <li>Progressive disclosure is efficient</li>
+            <li>Apply engineering-prompts principles</li>
+            <li>Worth investment for reusable context</li>
           </ul>
         </aside>
       </section>
@@ -324,16 +448,14 @@ description: Stakeholder context for Test Project when discussing
       <section data-background-color="#1e293b">
         <h1 class="text-7xl font-bold text-slate-100 mb-12">Questions?</h1>
         <div class="text-2xl text-slate-400 space-y-4">
-          <p>Full research available in session notes</p>
-          <p class="text-xl">Official docs: <code class="text-green-400">docs.claude.com</code></p>
+          <p>Official docs: <code class="text-green-400">docs.claude.com</code></p>
         </div>
         <aside class="notes">
           <p><strong>Q&A (remaining time):</strong></p>
           <ul>
             <li>Open for questions</li>
-            <li>Can dig deeper into any specific pattern</li>
+            <li>Can dig deeper into any pattern</li>
             <li>Happy to discuss specific use cases</li>
-            <li>Full Perplexity research available for reference</li>
           </ul>
         </aside>
       </section>
