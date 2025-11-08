@@ -135,7 +135,7 @@ Step-by-step guidance for Claude
         </code></pre>
         <div class="fragment mt-6 text-left text-xl text-slate-300 space-y-3">
           <p><code class="text-yellow-300">name</code>: lowercase, hyphens, max 64 chars</p>
-          <p><code class="text-yellow-300">description</code>: max 1024 chars - <strong>determines when to activate</strong></p>
+          <p><code class="text-yellow-300">description</code>: max 1024 chars, non-empty, no XML tags - <strong>determines when to activate</strong></p>
         </div>
         <aside class="notes">
           <p><strong>File structure (30 seconds):</strong></p>
@@ -173,41 +173,161 @@ Step-by-step guidance for Claude
         </aside>
       </section>
 
-      <!-- Writing Better Descriptions -->
+      <!-- Writing Effective Descriptions - THE MOST IMPORTANT -->
       <section data-background-color="#0f172a">
-        <h2 class="text-4xl font-bold text-slate-100 mb-6">Writing Better Descriptions</h2>
-        <div class="text-left text-xl text-slate-300 space-y-5">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Writing Effective Descriptions</h2>
+        <p class="text-3xl text-yellow-300 font-bold mb-6">The Most Important Field</p>
+        <div class="text-left text-xl text-slate-300 space-y-4">
           <div class="fragment">
-            <p class="text-2xl text-blue-300 font-semibold">❌ Too vague</p>
-            <pre class="ml-4"><code class="text-base" data-trim>
-description: Helps with documents
-            </code></pre>
+            <p class="text-2xl text-blue-300 font-semibold">Requirements</p>
+            <ul class="ml-4 text-base space-y-2">
+              <li class="fragment">Max 1024 characters</li>
+              <li class="fragment">Non-empty (required field)</li>
+              <li class="fragment">No XML tags allowed</li>
+            </ul>
           </div>
           <div class="fragment">
-            <p class="text-2xl text-green-300 font-semibold">✅ Specific capabilities + trigger keywords</p>
+            <p class="text-2xl text-green-300 font-semibold">Claude uses this to choose from 100+ skills</p>
+            <p class="ml-4 text-base">Must include BOTH what it does AND when to use it</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-purple-300 font-semibold">Always third person</p>
+            <div class="ml-4 text-base space-y-2">
+              <p class="fragment text-green-400">✅ "Processes Excel files and generates reports"</p>
+              <p class="fragment text-red-400">❌ "I can help you process Excel files"</p>
+              <p class="fragment text-red-400">❌ "You can use this to process Excel files"</p>
+            </div>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-yellow-300 font-semibold">Be specific and include key terms</p>
+            <p class="ml-4 text-base">Include capabilities + specific triggers/contexts</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Why descriptions matter (60 seconds):</strong></p>
+          <ul>
+            <li>ONE description field per skill - critical for selection</li>
+            <li>Claude has 100+ skills potentially available</li>
+            <li>Description is how Claude knows when to select yours</li>
+            <li>Third person avoids POV confusion in system prompt</li>
+            <li>Specificity = better discovery</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Description Examples -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Effective Description Examples</h2>
+        <div class="text-left text-lg text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-xl text-green-300 font-semibold">✅ PDF Processing skill</p>
             <pre class="ml-4"><code class="text-base" data-trim>
 description: Extract text and tables from PDF files, fill forms,
-  merge documents. Use when working with PDF files or when user
-  mentions PDFs, forms, or document extraction.
+  merge documents. Use when working with PDF files or when the
+  user mentions PDFs, forms, or document extraction.
             </code></pre>
           </div>
           <div class="fragment">
-            <p class="text-2xl text-purple-300 font-semibold">✅ With boundaries (WHEN + WHEN NOT)</p>
+            <p class="text-xl text-green-300 font-semibold">✅ Excel Analysis skill</p>
             <pre class="ml-4"><code class="text-base" data-trim>
+description: Analyze Excel spreadsheets, create pivot tables,
+  generate charts. Use when analyzing Excel files, spreadsheets,
+  tabular data, or .xlsx files.
+            </code></pre>
+          </div>
+          <div class="fragment">
+            <p class="text-xl text-green-300 font-semibold">✅ Git Commit Helper skill</p>
+            <pre class="ml-4"><code class="text-base" data-trim>
+description: Generate descriptive commit messages by analyzing
+  git diffs. Use when the user asks for help writing commit
+  messages or reviewing staged changes.
+            </code></pre>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Good examples (45 seconds):</strong></p>
+          <ul>
+            <li>Each lists specific capabilities first</li>
+            <li>Then adds explicit "Use when..." triggers</li>
+            <li>Includes multiple keyword variations</li>
+            <li>Third person throughout</li>
+            <li>Specific enough for Claude to make decision</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- What to Avoid -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Avoid Vague Descriptions</h2>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-red-400 font-semibold">❌ Too vague - won't activate</p>
+            <div class="ml-4 text-base space-y-2">
+              <pre class="fragment"><code data-trim>
+description: Helps with documents
+              </code></pre>
+              <pre class="fragment"><code data-trim>
+description: Processes data
+              </code></pre>
+              <pre class="fragment"><code data-trim>
+description: Does stuff with files
+              </code></pre>
+            </div>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-yellow-300 font-semibold">Why these fail:</p>
+            <ul class="ml-4 text-base space-y-2">
+              <li class="fragment">No specific capabilities listed</li>
+              <li class="fragment">No trigger keywords for matching</li>
+              <li class="fragment">No context about when to use</li>
+              <li class="fragment">Claude can't distinguish from other skills</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Anti-patterns (30 seconds):</strong></p>
+          <ul>
+            <li>Generic verbs: "helps", "processes", "does"</li>
+            <li>Vague nouns: "documents", "data", "files"</li>
+            <li>No triggers means poor discovery</li>
+            <li>These descriptions waste the skill system</li>
+            <li>Be ruthlessly specific</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- WHEN + WHEN NOT Pattern -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Advanced: Boundaries Pattern</h2>
+        <p class="text-xl text-slate-300 mb-4">WHEN + WHEN NOT for precise activation</p>
+        <div class="text-left text-lg text-slate-300 space-y-4">
+          <div class="fragment">
+            <pre><code class="text-base" data-trim>
 description: Ruby on Rails coding standards for MyApp project.
   Use when writing controllers, models, or tests in app/ directory.
   Do NOT use for JavaScript/React code or general Ruby questions.
             </code></pre>
           </div>
+          <div class="fragment mt-6">
+            <p class="text-xl text-blue-300 font-semibold">Three parts:</p>
+            <ul class="ml-4 text-base space-y-2">
+              <li class="fragment">✓ What the skill contains</li>
+              <li class="fragment">✓ When to load it (positive triggers)</li>
+              <li class="fragment">✓ When NOT to load it (negative boundaries)</li>
+            </ul>
+          </div>
+          <div class="fragment mt-4">
+            <p class="text-sm text-slate-400">Prevents false positives on similar but wrong contexts</p>
+          </div>
         </div>
         <aside class="notes">
-          <p><strong>Description examples (60 seconds):</strong></p>
+          <p><strong>Boundaries pattern (30 seconds):</strong></p>
           <ul>
-            <li>Vague = poor activation</li>
-            <li>Specific = what it does + when to use</li>
-            <li>Boundaries = prevents false positives</li>
-            <li>Always third person</li>
-            <li>Include exact keywords users would say</li>
+            <li>Especially useful for domain/project-specific skills</li>
+            <li>Positive: when to activate</li>
+            <li>Negative: when NOT to activate</li>
+            <li>Improves precision significantly</li>
+            <li>Community-discovered best practice</li>
           </ul>
         </aside>
       </section>
