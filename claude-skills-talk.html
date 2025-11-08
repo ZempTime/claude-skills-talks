@@ -76,8 +76,122 @@ See [API.md](API.md) for all methods
         </aside>
       </section>
 
-      <!-- Where Skills Live -->
+      <!-- What Makes a Good Skill? -->
       <section data-background-color="#1e293b">
+        <h2 class="text-5xl font-bold text-slate-100 mb-8">What Makes a Good Skill?</h2>
+        <p class="text-2xl text-slate-300 mb-6">Think of skills like Unix utilities</p>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">✅ Good: Processes and approaches with reach</p>
+            <ul class="ml-8 text-base space-y-2">
+              <li class="fragment">Test-driven development</li>
+              <li class="fragment">Systematic debugging</li>
+              <li class="fragment">Writing implementation plans</li>
+              <li class="fragment">Code review workflows</li>
+              <li class="fragment">Git worktree management</li>
+            </ul>
+            <p class="fragment ml-8 text-sm text-slate-400">Applicable across many projects, domains, and situations</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-red-300 font-semibold">❌ Bad: Narrow, domain-specific details</p>
+            <ul class="ml-8 text-base space-y-2">
+              <li class="fragment">How to configure one specific API endpoint</li>
+              <li class="fragment">Data schema for a single database table</li>
+              <li class="fragment">Component structure for one UI pattern</li>
+            </ul>
+            <p class="fragment ml-8 text-sm text-slate-400">Used in 0.001% of chats but loaded in 100% of them</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Good vs bad skills (60 seconds):</strong></p>
+          <ul>
+            <li>Good skills are orthogonal to specific domains</li>
+            <li>They apply broadly across different projects</li>
+            <li>Like grep, git, make - tools you use everywhere</li>
+            <li>Bad skills are too specific - high cost, low usage</li>
+            <li>Every skill sits in memory - must earn its keep</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- The Token Cost Problem -->
+      <section data-background-color="#0f172a">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">The Token Cost Problem</h2>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-yellow-300 font-semibold">Every skill description is always loaded</p>
+            <p class="ml-4 text-base">~30-50 tokens per skill, in every single conversation</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-red-300 font-semibold">The 0.001% problem</p>
+            <div class="ml-4 text-base space-y-3">
+              <p class="fragment">If a skill only applies to one API endpoint, one table, one specific file...</p>
+              <p class="fragment">...it sits idle in 99.999% of conversations</p>
+              <p class="fragment">...but still costs tokens in ALL of them</p>
+              <p class="fragment">Multiply by 100 skills = wasted context every conversation</p>
+            </div>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">Ask: "Does this earn its token cost?"</p>
+            <p class="ml-4 text-base">If used rarely but loaded always, it's not worth it</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Token economics (60 seconds):</strong></p>
+          <ul>
+            <li>Skills aren't free - descriptions always loaded</li>
+            <li>Every skill is overhead in every conversation</li>
+            <li>Narrow skills: high cost (always loaded), low value (rarely used)</li>
+            <li>Must justify their existence through broad applicability</li>
+            <li>If it only helps 1 in 1000 chats, wrong abstraction</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Skill vs AGENTS.md -->
+      <section data-background-color="#1e293b">
+        <h2 class="text-4xl font-bold text-slate-100 mb-6">Skill vs AGENTS.md</h2>
+        <p class="text-xl text-slate-300 mb-6">Choose the right abstraction</p>
+        <div class="text-left text-xl text-slate-300 space-y-5">
+          <div class="fragment">
+            <p class="text-2xl text-green-300 font-semibold">Use Skills for: Broad, reusable processes</p>
+            <pre class="fragment ml-4"><code class="text-base" data-trim>
+~/.claude/skills/test-driven-development/
+~/.claude/skills/systematic-debugging/
+~/.claude/skills/code-review-workflow/
+            </code></pre>
+            <p class="fragment ml-4 text-base">Orthogonal to domain, applicable anywhere</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-blue-300 font-semibold">Use AGENTS.md for: Local, domain-specific context</p>
+            <pre class="fragment ml-4"><code class="text-base" data-trim>
+src/api/endpoints/AGENTS.md
+  - How this API is structured
+  - Authentication patterns we use
+  - Error handling conventions
+            </code></pre>
+            <p class="fragment ml-4 text-base">Only loaded when working in that directory</p>
+          </div>
+          <div class="fragment">
+            <p class="text-2xl text-yellow-300 font-semibold">Rule of thumb</p>
+            <p class="ml-4 text-base">If it's local to one area of code → AGENTS.md</p>
+            <p class="ml-4 text-base">If it's usable anywhere → Skill</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Choosing abstraction (60 seconds):</strong></p>
+          <ul>
+            <li>Skills = global utilities, always available</li>
+            <li>AGENTS.md = local context, conditionally loaded</li>
+            <li>AGENTS.md doesn't cost tokens until you cd into that directory</li>
+            <li>Use it for domain knowledge, architectural decisions, conventions</li>
+            <li>Skills for processes that apply across domains</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Where Skills Live -->
+      <section data-background-color="#0f172a">
         <h2 class="text-5xl font-bold text-slate-100 mb-8">Where Skills Live</h2>
         <div class="text-left text-2xl text-slate-300 space-y-6">
           <div class="fragment">
